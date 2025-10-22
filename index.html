@@ -1,0 +1,109 @@
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Facture avec images et logo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Facture -->
+  <div id="invoice">
+    <div class="invoice-header">
+      <!--<img src="logo diaay kat bi.JPG" alt="Logo entreprise" class="logo">-->
+      <div class="company-info">
+        
+            
+        
+      </div>
+    </div>
+
+  
+
+    <table id="invoiceTable">
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Produit</th>
+          <th>Quantité</th>
+          <th>Prix unitaire (CFA)</th>
+          <th>Total (CFA)</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- Les lignes de produits seront ajoutées ici dynamiquement -->
+      </tbody>
+    </table>
+
+    <p id="total">Total général : 0 CFA</p>
+    
+   
+    
+  </div>
+
+  <!-- Zone pour ajouter un produit -->
+  <div class="add-row">
+    <input type="file" id="imageInput" accept="image/*">
+    <input type="text" id="productName" placeholder="Nom du produit">
+    <input type="number" id="quantity" placeholder="Quantité">
+    <input type="number" id="price" placeholder="Prix unitaire">
+    <button onclick="addRow()">Ajouter</button>
+  </div>
+
+  <!-- Bouton de téléchargement -->
+  <button id="downloadPDF" onclick="downloadPDF()">📄 Télécharger la facture</button>
+
+  <!-- Librairie pour le PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // Fonction pour calculer le total automatiquement
+    function calculerTotal() {
+      let total = 0;
+      const lignes = document.querySelectorAll(".item-row");
+  
+      lignes.forEach(ligne => {
+        const prix = parseFloat(ligne.querySelector(".prix").textContent) || 0;
+        const quantite = parseInt(ligne.querySelector(".quantite").textContent) || 0;
+        const sousTotal = prix * quantite;
+        ligne.querySelector(".sous-total").textContent = sousTotal.toFixed(2);
+        total += sousTotal;
+      });
+  
+      document.getElementById("total").textContent = `Total général : ${total.toFixed(2)} CFA`;
+    }
+  
+    // Calcul au chargement de la page
+    window.onload = calculerTotal;
+  
+    // Fonction de téléchargement du PDF
+    function downloadPDF() {
+      const element = document.getElementById("invoice");
+      if (!element) {
+        alert("Impossible de trouver la zone de facture (id='invoice').");
+        return;
+      }
+  
+      const opt = {
+        margin: [0.2, 0.2, 0.2, 0.2],
+        filename: 'facture.pdf',
+        image: { type: 'jpeg', quality: 1 },
+        html2canvas: { scale: 3, useCORS: true, scrollY: 0, windowWidth: document.body.scrollWidth },
+        jsPDF: { unit: 'pt', format: 'a4', orientation: 'portrait' }
+      };
+  
+      html2pdf().set(opt).from(element).toPdf().get('pdf').then(pdf => {
+        const totalPages = pdf.internal.getNumberOfPages();
+        for (let i = 1; i <= totalPages; i++) {
+          pdf.setPage(i);
+          pdf.setFontSize(10);
+          pdf.text(`Page ${i} / ${totalPages}`, pdf.internal.pageSize.width - 60, pdf.internal.pageSize.height - 20);
+        }
+      }).save();
+    }
+  </script>
+  <footer><p> DIAAY KAT BI vous remercie pour votre</p> </footer>
+</body>
+</html>
